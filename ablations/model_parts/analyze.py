@@ -1,6 +1,6 @@
 """Analysis of the ablation runs (reported on test): every arm against Full (a1), matched seeds, two-level bootstrap.
 
-    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m comparison.ablation.analyze \
+    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m ablations.model_parts.analyze \
         --runs <clinical_runs_fair_v10t_ablation_<date>/top<K>> \
         --final <MedicalGNN .../clinical_runs_fair_v10t_20261011/top<K>> --out <new dir>
 
@@ -21,8 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from comparison.ablation import arms_vs_ref  # noqa: E402
-from comparison.ablation.run import ARMS, FINAL_SEEDS, SEEDS  # noqa: E402
+from ablations.model_parts import arms_vs_ref  # noqa: E402
+from ablations.model_parts.run import ARMS, FINAL_SEEDS, SEEDS  # noqa: E402
 
 RUN_RE = re.compile(r'^(?P<arm>.+)_seed(?P<seed>\d+)$')
 
@@ -66,8 +66,8 @@ def ablation_values(b):
 def parity_errors(ref_dir, runs):
     """Deny-by-default recipe check. runs: [(arm, dir)]. Each run must carry exactly its arm's ablation options
     (every other ablation option at the Full value), share every COMMON field and every non-ablation mp2 option with
-    the reference Full run, and use the final lr/dropout (a6: A6_HPARAMS from comparison.ablation.run)."""
-    from comparison.ablation import run as R
+    the reference Full run, and use the final lr/dropout (a6: A6_HPARAMS from ablations.model_parts.run)."""
+    from ablations.model_parts import run as R
     ref = _binding(ref_dir)
     ref_options = (ref.get('method_config') or {}).get('mp2_options') or {}
     errors = []
@@ -94,7 +94,7 @@ def parity_errors(ref_dir, runs):
         if arm == 'a6_pool':
             hp = R.A6_HPARAMS
             if hp is None:
-                bad.append('A6_HPARAMS is None in comparison/ablation/run.py: the a6 hyper-parameters are not recorded')
+                bad.append('A6_HPARAMS is None in ablations/model_parts/run.py: the a6 hyper-parameters are not recorded')
             else:
                 optimizer = ('adamw', 'cosine') if hp['optimizer'] == 'adamw_cosine' else ('adam', 'none')
                 want_hp = {'lr': float(hp['lr']), 'dropout': float(hp['dropout']),

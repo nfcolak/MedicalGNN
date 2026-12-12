@@ -12,7 +12,7 @@
 #                    labels -> primary_dx_v4 targets with test labels (local_labels_v4 --restrict-stays, existing stays.txt)
 #                    graph  -> L4 graph (+60 min, knowledge_v3, thresholds_v2, row-range levels)
 #                    k4     -> CEI v3 state for K=20 only (fit_k4 on the new TRAIN ids)
-# Usage: MIMIC_RAW_DIR=... [DATE=...] bash comparison/splits/pipeline.sh split|events|labels|graph|k4|all SEED
+# Usage: MIMIC_RAW_DIR=... [DATE=...] bash ablations/model_parts/split_pipeline.sh split|events|labels|graph|k4|all SEED
 #        (EXECUTE=1 to run; outputs must not exist). Split id is r<SEED>; SEED 1234 is the canonical split (r0), refused.
 #        Never overwrite an output directory.
 set -euo pipefail

@@ -27,7 +27,7 @@ from torch_geometric.data import Batch
 
 from cei.studies.cei_v3_absence import fit_universe
 from cei.studies.cei_v3_ple import fit_knots
-from comparison.s7_why.masking import apply_mask
+from ablations.input_sources.masking import apply_mask
 from core.contracts import VISIT_MEMBERSHIP_CONTRACT_VERSION, validate_visit_membership_record
 from core.explain.node_deletion import (ComboRules, DeletionScorer, combo_source, delete_from_record,
                                         encoding_differences, load_combo_rules)

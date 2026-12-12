@@ -1,14 +1,14 @@
 """Split-replication runs: a1_full, a5_nomp, a5b_nomp_matched, a6_pool x seeds on a new patient split (K=20).
 
-Arm options, recipe and a6 hyper-parameters are imported from comparison/ablation/run.py (nothing is copied); only the
+Arm options, recipe and a6 hyper-parameters are imported from ablations/model_parts/run.py (nothing is copied); only the
 inputs change: the split's own graph, targets, v3 state and split file. Unlike the ablation runner, a1_full is trained for
 all five seeds (the 36 final runs belong to the canonical split).
 Usage (from the repo root):
-    python3 -m comparison.splits.run --splits r1,r2 [--plan] [--seeds 7,42,1234,2025,3407] [--arms a1_full,a6_pool]
+    python3 -m ablations.model_parts.split_run --splits r1,r2 [--plan] [--seeds 7,42,1234,2025,3407] [--arms a1_full,a6_pool]
         --plan is the default: no --execute, prints one line per run (resolved protocol, overrides, epochs) and lists the
-        inputs that do not exist yet (they exist only after comparison/splits/pipeline.sh has run for that split).
-    python3 -m comparison.splits.run --splits r1,r2 --execute [...]      real training; needs the user's approval
-Inputs of split <id> with tag <id>_<inputs-date> (as written by comparison/splits/pipeline.sh; --split-file/--graph/--targets/--v3-state
+        inputs that do not exist yet (they exist only after ablations/model_parts/split_pipeline.sh has run for that split).
+    python3 -m ablations.model_parts.split_run --splits r1,r2 --execute [...]      real training; needs the user's approval
+Inputs of split <id> with tag <id>_<inputs-date> (as written by ablations/model_parts/split_pipeline.sh; --split-file/--graph/--targets/--v3-state
 override them for one split), all under <root>/comparison/standardized/event_inputs/:
     split_<tag>/split.json, clinical_graph_L4_plus60_v5c_<tag>, targets_primary_v4_v5plus60_v5_test_<tag>/targets.csv,
     v3_state_L4_v5c_v10t_top20_<tag>/K4.json
@@ -20,7 +20,7 @@ import argparse, hashlib, json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from comparison.ablation import run as ablation
+from ablations.model_parts import run as ablation
 
 REPO = ablation.REPO
 K = 20
@@ -79,7 +79,7 @@ def plan_one(P, arm, seed):
     if ablation.refused(out):
         return f'{tag} REFUSED output dir is filled: {out}'
     if P.missing():
-        return f'{tag} INPUTS MISSING (run comparison/splits/pipeline.sh first) -> {out}'
+        return f'{tag} INPUTS MISSING (run ablations/model_parts/split_pipeline.sh first) -> {out}'
     o = subprocess.run(cmd(P, arm, seed, out, False), cwd=REPO, capture_output=True, text=True)
     t = o.stdout
     try:
@@ -115,7 +115,7 @@ def main(argv=None):
     if len(set(seeds)) != len(seeds) or len(set(splits)) != len(splits):
         ap.error('duplicate seeds or splits')
     if 'r0' in splits:
-        ap.error('r0 is the canonical split: its runs already exist (comparison.ablation.run, final runs); not rerun here')
+        ap.error('r0 is the canonical split: its runs already exist (ablations.model_parts.run, final runs); not rerun here')
     if any([a.split_file, a.graph, a.targets, a.v3_state]) and len(splits) != 1:
         ap.error('--split-file/--graph/--targets/--v3-state override the paths of one split: pass exactly one --splits id')
     if 'a6_pool' in arms and ablation.A6_HPARAMS is None:

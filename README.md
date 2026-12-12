@@ -146,18 +146,17 @@ Further analyses read the stored predictions of the final runs (no training). Ea
 
 | Package | What it analyses | Tables |
 |---|---|---|
-| `comparison/nasim` | section 2: CEI-GNN with the baselines' training recipe (`recipe_control.py`, arms R1-R5: label smoothing, weight decay and DropEdge removed alone or together), GSAT grid, ProtGNN projection (`analyze.py` arm vs its reference, `cross_method.py` arm vs every baseline, `edge_pilot.py` bidirectional-edge pilot on a 10k training sample) | `results/baseline_fidelity_k20/` |
+| `comparison/nasim` | section 2: arms vs a reference for the CEI-GNN recipe variants (the training script and the accuracy table are in `ablations/training_recipe/`), GSAT grid, ProtGNN projection (`analyze.py` arm vs its reference, `cross_method.py` arm vs every baseline, `edge_pilot.py` bidirectional-edge pilot on a 10k training sample) | `results/baseline_fidelity_k20/` |
 | `comparison/s3_ledger` | section 3: evidence-ledger probes of CEI-GNN (block shares, ledger exactness, node-removal gap, pair additivity) | `results/s3_ledger/` |
-| `comparison/ablation` | section 4: CEI-GNN component ablation at K = 20 | `results/ablation_k20/` |
-| `comparison/splits` | section 4/6: replication of the ablation on two further patient splits | `results/split_replication_k20/` |
+| `ablations/` | every ablation with its code and results: model parts (section 4, with the replication on two further patient splits), training recipe, input sources (source masking, section 7), extra explanation checks; see `ablations/README.md` | `ablations/<study>/results/` |
 | `comparison/s6_stats` | section 6: per-seed results, patient-only and two-level seed and patient intervals, macro-F1 variants, per-class tables, the cut-off = ED discharge subset (`cutoff_subset.py`) | `results/s6_stats/` |
-| `comparison/s7_why` | section 7: class-support analysis, same classes across K (`support.py`), inference-time source masking (`masking.py`) | `results/s7_why/support/`, `results/s7_why/masking/` |
+| `comparison/s7_why` | section 7: class-support analysis, same classes across K (`support.py`); source masking moved to `ablations/input_sources/` | `results/s7_why/support/` |
 | `comparison/s8_cost` | section 8: parameter counts, inference benchmark, inference memory, training cost | `results/s8_cost/` |
 | `comparison/s9_repro` | section 9: graph scan for the reproduction check | `results/s9_repro/` |
 | `analysis/cohort_characteristics.py` | cohort flow, graph statistics (nodes, edges, coverage, vocabulary and absence-item sizes) and the cohort table (age, sex, acuity, class balance per K and fold); aggregates only, counts below 25 suppressed | `results/cohort/` |
 | `comparison/explain` | explanations of the trained final models of GSAT, GraphCare, ProtGNN and CEI-GNN mp2 as they are: GradExplainer and GNNExplainer (vendored GraphXAI, `external/GraphXAI-main`, upstream a11e65f; GNNExplainer 50 epochs, seeded per visit, mean feature-mask penalty), Integrated Gradients from a not-recorded baseline (`core/explain/ig_clinical.py`; start step count chosen on validation, raised per visit until completeness holds or 256 steps are reached, the share of visits that met it is reported; the vendored zero-baseline IG stays in the records only) over the same input for every model (numeric row and token vector), and each model's own explanation (GSAT node attention, GraphCare last-layer visit attention, ProtGNN prototype subgraph from the model's own projection search with its recorded settings, CEI-GNN evidence ledger). Fidelity deletes the evidence from the graph record (with the concept nodes derived from it), re-encodes it with the run's preprocessing and scores the model's own forward (a combo threshold state goes with any of its required components and is evaluated again on the next-latest value with the artifact's threshold table, and only prior visits the deletion emptied are dropped); deletion/insertion curves and every number are compared with random deletion on the same graph, and the headline is the width-matched difference to random deletion. Not computed: the GraphXAI paper metrics that need ground truth (`run.py` drives `core/explain/runner.py` over the runs, `summarize.py` writes the aggregate tables, `replay_diff.py` shows how far a replay is from the stored predictions; `--checkpoint-dir <dir>` on the runner writes each explained visit's record there at once, so a long run that stopped is resumed by starting it again with the same directory). `recipe_tables.py` puts the final runs and the CEI-GNN recipe variants into one table (performance and every explanation score); `graph_types/` (steps 1-6) compares CEI-GNN with GSAT and GraphCare per visit across graph types | `results/explain_k20/` (K = 20, test fold, 1,000 patients / 1,345 visits; see its README) |
 
-Source masking (`results/s7_why/masking/`) scores the test fold with the stored final checkpoints (inference only; baselines chosen on validation; unmasked predictions match the stored test predictions in all 27 runs). `--fold validation` reproduces the earlier validation tables.
+Source masking (`ablations/input_sources/results/`) scores the test fold with the stored final checkpoints (inference only; baselines chosen on validation; unmasked predictions match the stored test predictions in all 27 runs). `--fold validation` reproduces the earlier validation tables.
 
 # Folder guide
 
@@ -172,8 +171,9 @@ MedicalGNN/
 ├── core/           training engine shared by all methods
 ├── data/           data pipeline, raw CSVs -> patient graphs (5 stages)
 ├── comparison/     final runner, comparison, split, inputs and results
+├── ablations/      every ablation study with its code and aggregate results (model parts, training recipe, input sources, extra explanation checks)
 ├── tests/          unit tests for the kept code (run only in a testing phase)
-├── results/        result tables (aggregates only): test_top{10,20,30}.md, ablations/ (overview of all ablations) and one folder per analysis package (baseline_fidelity_k20, s3_ledger, ablation_k20, split_replication_k20, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final)
+├── results/        result tables (aggregates only): test_top{10,20,30}.md and one folder per analysis package (baseline_fidelity_k20, s3_ledger, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final)
 ├── README.md       public front page
 ├── environment.yml / LICENSE / .gitignore
 ```
@@ -249,12 +249,12 @@ comparison/
 │   └── split_check.py        read-only consistency check of the frozen canonical_split.json (never regenerates it)
 ├── top3/
 │   └── compare.py            compares runs of one K: ranking (test), validation ranking as the selection column, mean +- SD, paired bootstrap
-├── nasim/ ablation/ splits/  analysis packages of sections 2 and 4 (see "Analysis packages and their results")
+├── nasim/                    analysis package of section 2 (see "Analysis packages and their results"; ablations are in ablations/)
 ├── s3_ledger/                evidence-ledger probes (section 3)
-├── s6_stats/ s7_why/         statistics (section 6), class support and source masking (section 7)
+├── s6_stats/ s7_why/         statistics (section 6), class support (section 7)
 ├── s8_cost/ s9_repro/        model cost (section 8), reproduction scan (section 9)
 ├── explain/                  explanation driver (run.py: --plan prints one runner call per final run, --execute runs them), summary tables (summarize.py), replay difference tool (replay_diff.py),
-│                             final runs vs CEI-GNN recipe variants (recipe_tables.py), graph-type analysis (graph_types/, steps 1-6)
+│                             graph-type analysis (graph_types/, steps 1-6)
 └── standardized/             DATA AND RESULTS (git-ignored; disk-free APFS clones of the originals)
     ├── event_inputs/
     │   ├── clinical_graph_L4_plus60_v5c_20261009/       the final graph (graphs.jsonl, manifest.json, ...)
@@ -286,8 +286,8 @@ comparison/
 | the final result tables | `results/test_top<K>.md` (aggregates; the full comparison files are in `comparison/standardized/final_compare_fv10t_test_20261019/`) |
 | the cohort table, the cohort flow and the graph statistics | `results/cohort/cohort_characteristics.md` |
 | the final explanation results (36 runs, K = 10, 20, 30; recipe variants) | `results/explain_final/` (see its README) |
-| a plain overview of every ablation (model parts, training recipe, input sources, extra explanation checks) | `results/ablations/README.md` |
-| the analysis tables (ablation, splits, statistics, class support, masking, cost) | `results/<package folder>/` (see "Analysis packages and their results") |
+| every ablation (model parts, training recipe, input sources, extra explanation checks): code, results and a plain overview | `ablations/` (start with `ablations/README.md`) |
+| the other analysis tables (statistics, class support, cost) | `results/<package folder>/` (see "Analysis packages and their results") |
 | the test score of one run | `comparison/standardized/clinical_runs_fair_v10t_20261011/top<K>/<method>_seed<s>/result.json` (`test` key) |
 | the exact command / settings of a method | `comparison/final/run.py`, function `args()` (also under "Final commands" above) |
 | how the settings were tuned | `comparison/final/hpo.py`; results in `comparison/standardized/hpo_fv10_k17_20261011/<method>/best.json` |

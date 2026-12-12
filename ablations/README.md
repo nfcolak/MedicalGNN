@@ -1,7 +1,19 @@
-# Ablation studies: overview
+# Ablation studies
 
-This page collects every ablation of CEI-GNN in one place, in plain terms. Each section gives the main numbers and
-points to the folder with the full tables (per seed, both folds, all intervals).
+Every ablation of CEI-GNN, with its code and its results, in one folder. This page gives the main numbers in plain
+terms; each study folder has its own README with the commands and the full tables.
+
+```
+ablations/
+├── model_parts/          which parts of CEI-GNN matter (component ablation, K = 20, and its replication on two further splits)
+├── training_recipe/      label smoothing, weight decay and DropEdge removed: accuracy and explanation scores
+├── input_sources/        triage, laboratory results or earlier visits removed at inference
+└── explanation_checks/   three extra checks of the evidence ledger (node-kind reference, sign, absence terms)
+```
+
+Each study folder holds the code (`*.py`), a `README.md` and a `results/` folder with aggregate tables only. Trained runs
+and per-visit outputs are never committed (MIMIC-IV data use agreement); the code writes them under
+`comparison/standardized/`.
 
 All numbers are on the test fold. Decisions (checkpoint, hyperparameters, which arms to run) were made on the
 validation fold, and none of these runs was used to choose or change the reported CEI-GNN. Intervals are 95% bootstrap
@@ -10,7 +22,7 @@ intervals over seeds and then patients (2,000 resamples). "No measurable effect"
 ## 1. Which parts of CEI-GNN matter for accuracy?
 
 K = 20, five seeds (7, 42, 1234, 2025, 3407), 4,174 test visits. Each row removes or replaces one part of the full
-model and is trained from scratch with the same protocol. Full tables: `results/ablation_k20/`.
+model and is trained from scratch with the same protocol. Details: `model_parts/`.
 
 | Model | Test macro-F1 | Change vs full model [95% CI] | Effect |
 |---|---|---|---|
@@ -23,7 +35,7 @@ model and is trained from scratch with the same protocol. Full tables: `results/
 | No message passing | 0.689 | 0.000 [-0.007, +0.006] | none measurable |
 | No message passing, deeper encoder with the same number of parameters | 0.684 | -0.005 [-0.012, +0.002] | none measurable |
 
-Three of these arms were repeated on two further patient splits (same seeds; `results/split_replication_k20/`):
+Three of these arms were repeated on two further patient splits (same seeds; `model_parts/`):
 
 | Model | Change vs full model, two further splits [95% CI] | Effect |
 |---|---|---|
@@ -43,7 +55,7 @@ In short:
 CEI-GNN is trained with label smoothing 0.1, DropEdge 0.2 and weight decay 0.01 on its weight matrices; the baselines
 use none of the three. Each variant below removes one or more of them and is retrained with the same protocol.
 
-### Accuracy (K = 20, seeds 1234, 2025, 7; `results/baseline_fidelity_k20/analysis_R/`)
+### Accuracy (K = 20, seeds 1234, 2025, 7; `training_recipe/`)
 
 | Model | Test macro-F1 | Change vs final model [95% CI] |
 |---|---|---|
@@ -58,7 +70,7 @@ Weight decay and DropEdge change nothing. Without label smoothing, test macro-F1
 validation fold the change is not measurable (-0.003 [-0.011, +0.005]). With the baselines' recipe, CEI-GNN stays
 ahead of GSAT and ProtGNN in every seed.
 
-### Explanation scores (K = 10, 20, 30; `results/explain_final/cei_recipe_variants/`)
+### Explanation scores (K = 10, 20, 30; `training_recipe/`)
 
 Ledger score = how much more the predicted-class probability drops when the ledger's top evidence is deleted than when
 random evidence of the same size is deleted (higher is better). Confidence = mean predicted-class probability on the test
@@ -83,22 +95,21 @@ removing every edge changes 26-33% of the final model's predictions, against 46-
 ## 3. Which inputs does CEI-GNN use?
 
 One input source is removed from every test visit at inference time, using the trained final models (no retraining;
-seeds 1234, 2025, 7; `results/s7_why/masking/`).
+seeds 1234, 2025, 7; `input_sources/`).
 
 | Removed source | Macro-F1 drop, K = 10 | K = 20 | K = 30 |
 |---|---|---|---|
-| Triage (complaint and vital signs) | 0.288 | 0.301 | 0.320 |
+| Triage (complaints, vital signs, acuity) | 0.288 | 0.301 | 0.320 |
 | Laboratory results | 0.067 | 0.087 | 0.077 |
 | Earlier visits | 0.005 | 0.004 | 0.005 |
 
-The prediction rests mostly on triage, then on the laboratory results; earlier visits add almost nothing. GSAT, ProtGNN
-and GraphCare show the same order.
+The prediction rests mostly on triage, then on the laboratory results; earlier visits add almost nothing. The baselines
+show the same order.
 
 ## 4. Extra checks of the explanation
 
 Three checks of the evidence ledger, run after the test results were known on the same 500 test patients per K and the
-same final checkpoints (nothing trained or selected; patients weighted equally). Code:
-`comparison/explain/extra_controls.py`; tables: `results/explain_final/extra_controls/`.
+same final checkpoints (nothing trained or selected; patients weighted equally; `explanation_checks/`).
 
 | Check | K = 10 | K = 20 | K = 30 |
 |---|---|---|---|

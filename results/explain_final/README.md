@@ -4,9 +4,9 @@ Explanations of the trained final runs of GSAT, GraphCare, ProtGNN and CEI-GNN m
 on the test fold; nothing here was used to choose, drop or rerun a model. The folder covers K = 10, 20 and 30 and
 holds matched evidence budgets, a ProtGNN prototype check, controls (weight randomisation, perturbation stability, seed
 agreement, similar patients, relation shuffling) and a failure-type analysis. The five CEI-GNN training-recipe variants
-(45 further runs, same protocol and explanation code) are in `cei_recipe_variants/`; they are a diagnostic made after the
+(45 further runs, same protocol and explanation code) are in `ablations/training_recipe/results/explanation_scores/`; they are a diagnostic made after the
 test explanation results were seen, and the reported CEI-GNN stays the final model. Three further checks of the evidence ledger (a ranking by node kind as reference, the sign of the entries, the
-absence terms) are in `extra_controls/`, made the same way after the results were seen (`comparison/explain/extra_controls.py`).
+absence terms) are in `ablations/explanation_checks/results/`, made the same way after the results were seen (`ablations/explanation_checks/extra_controls.py`).
 
 ## Setup
 
@@ -51,11 +51,11 @@ copies made with `analysis/trained_runs.py` (paths only).
 
 ## CEI-GNN recipe variants
 
-`cei_recipe_variants/comparison.{md,csv}` lists the final model and the five variants side by side at each K (test macro-F1,
+`ablations/training_recipe/results/explanation_scores/comparison.{md,csv}` lists the final model and the five variants side by side at each K (test macro-F1,
 accuracy, confidence, explanation scores, relation-shuffle flip rate, seed agreement, weight randomisation). The variants
 remove label smoothing (R1), label smoothing and weight decay (R2), all three of label smoothing, weight decay and DropEdge
 (R3), weight decay only (R4) or DropEdge only (R5). Each variant has the same set of reports as the final models in
-`cei_recipe_variants/<variant>/` (`summary`, `fair_report`, `audit_report`, `seed_agreement`, `similar_patients`,
+`ablations/training_recipe/results/explanation_scores/<variant>/` (`summary`, `fair_report`, `audit_report`, `seed_agreement`, `similar_patients`,
 `relation_shuffle`, `failure_types`). For the failure types the variant replaces CEI-GNN and the other three methods are the
 final runs of the same K.
 
@@ -82,7 +82,7 @@ final runs of the same K.
 | `similar_patients/k<K>/similar_patients.{md,json}` | agreement across similar patients (`comparison/explain/similar_patients.py`) |
 | `relation_shuffle/relation_shuffle.{md,json}` | relation shuffling of the trained models (`comparison/explain/relation_shuffle.py`) |
 | `failure_types/k<K>/` | explanation score by kind of visit: `strata-report.md`, `strata-cells.csv`, `step1-report.md` (`analysis/failure_types/`) |
-| `cei_recipe_variants/comparison.{md,csv}`, `cei_recipe_variants/<variant>/` | the five recipe variants (see above) |
+| `ablations/training_recipe/results/explanation_scores/` (`comparison.{md,csv}`, `<variant>/`) | the five recipe variants (see above) |
 | `predictive_confidence_test.md` | mean predicted-class probability of the four methods on the test fold, per K |
 | `predictive_per_seed_test.md` | test-fold AUROC and AUPRC per seed, plain and patient-weighted |
 

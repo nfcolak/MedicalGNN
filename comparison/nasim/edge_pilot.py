@@ -5,7 +5,7 @@ Analysis from stored predictions only (no training, no model is loaded). The pil
 already reads both directions internally), all on the first 10000 training rows (protocol override `train_limit`)
 and scored at the validation-selected checkpoint. Per pair the macro-F1 difference gets a patient bootstrap
 (B=2000, patients resampled with all their rows, one resample shared by all arms, rng 20261016) built on
-`comparison.ablation.arms_vs_ref.bootstrap_f1` (reused; only its patient seed is set for the pilot). One seed, so
+`ablations.model_parts.arms_vs_ref.bootstrap_f1` (reused; only its patient seed is set for the pilot). One seed, so
 the intervals are conditional on that seed and on the fixed fold.
 
     python -m comparison.nasim.edge_pilot --runs <clinical_runs_bidir_pilot10k folder> --out <new dir> \
@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from comparison.ablation import arms_vs_ref as A  # noqa: E402
+from ablations.model_parts import arms_vs_ref as A  # noqa: E402
 from core.contracts import sample_ids_sha256  # noqa: E402
 
 FOLDS = ('test', 'validation')

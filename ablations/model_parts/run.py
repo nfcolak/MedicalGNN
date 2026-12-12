@@ -3,9 +3,9 @@
 Every arm REPLACES the listed method options of the final cei_mp2 command (comparison/final/run.py); nothing else
 changes (lr 0.00237, dropout 0.493, 40 epochs, patience 40, validation selection, test scored once).
 Usage (from the repo root):
-    python3 -m comparison.ablation.run [--plan] [--ks 20] [--seeds 1234,2025,7] [--arms a1_full,a3_noabsence]
+    python3 -m ablations.model_parts.run [--plan] [--ks 20] [--seeds 1234,2025,7] [--arms a1_full,a3_noabsence]
         --plan is the default: no --execute, prints one line per run (resolved protocol, overrides, epochs).
-    python3 -m comparison.ablation.run --execute [...]       real training; needs the user's approval
+    python3 -m ablations.model_parts.run --execute [...]       real training; needs the user's approval
 Output: <root>/comparison/standardized/clinical_runs_fair_v10t_ablation_<date>/top<K>/<arm>_seed<S>. A non-empty
 output directory is refused, never resumed or overwritten (use a new --date). `--root DIR` (or MEDGNN_DATA_ROOT)
 reads inputs from and writes runs under DIR/comparison/standardized.

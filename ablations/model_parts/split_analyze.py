@@ -1,6 +1,6 @@
 """Split-replication analysis: arms vs Full on one or more patient splits, then combined across splits.
 
-    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m comparison.splits.analyze \
+    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m ablations.model_parts.split_analyze \
         --split r1=<root>/r1/top20 --split r2=<root>/r2/top20 \
         [--split r0=<ablation runs top20> --final r0=<final runs top20>] --out <new dir>
 
@@ -9,7 +9,7 @@ test.npz, split_binding.json), Full = `a1_full_seed<S>` for every seed. `--final
 (the split `r0`, no sidecar): DIR holds the final Full runs `cei_mp2_seed<S>` for the final seeds, the other Full
 seeds are read from the ablation runs DIR. Read-only on the runs; `--out` must not exist.
 
-Per split: exactly the two-level paired bootstrap of comparison/ablation/arms_vs_ref.py (its functions are
+Per split: exactly the two-level paired bootstrap of ablations/model_parts/arms_vs_ref.py (its functions are
 imported, not copied; arm - Full on matched seeds, B=2000, same rng seeds), so a split alone reproduces the
 ablation analysis to the digit. Decisions (checkpoint, HPO, baseline choice) use VALIDATION; every reported result
 is on TEST (scored once per run at the validation-selected checkpoint); the tables lead with test and show
@@ -21,7 +21,7 @@ Groups: primary r1+r2 (splits not seen when the rule was fixed), secondary every
 split alone is always reported. The reading rule is applied, on both folds, to each group and to each split alone.
 
 Refused: unfinished or missing runs (Full and every arm need every seed), a run that is not fair_v10t, a run
-whose recipe is not its arm's (comparison.ablation.analyze.parity_errors), runs of one split that disagree on
+whose recipe is not its arm's (ablations.model_parts.analyze.parity_errors), runs of one split that disagree on
 graph, targets, v3 state, K, kept classes or sample ids, a split without a consistent split_binding.json, two
 splits that differ in protocol, recipe or K, and two splits that are the same fold assignment. The kept
 classes (top-K by TRAIN counts) may differ between splits; they are recorded and reported, not refused.
@@ -37,9 +37,9 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from comparison.ablation import arms_vs_ref as AR  # noqa: E402
-from comparison.ablation.analyze import ABLATION_DEFAULTS, parity_errors  # noqa: E402
-from comparison.ablation.run import ARMS, FINAL_SEEDS, SEEDS  # noqa: E402
+from ablations.model_parts import arms_vs_ref as AR  # noqa: E402
+from ablations.model_parts.analyze import ABLATION_DEFAULTS, parity_errors  # noqa: E402
+from ablations.model_parts.run import ARMS, FINAL_SEEDS, SEEDS  # noqa: E402
 
 REF = 'a1_full'
 DEFAULT_ARMS = ('a5_nomp', 'a5b_nomp_matched', 'a6_pool')
@@ -52,7 +52,7 @@ RECIPE_KEYS = ('method', 'protocol', 'protocol_overrides', 'top_k_labels', 'num_
                'lr', 'dropout')
 SIDECAR_RUN_KEYS = {'seed', 'arm', 'run', 'run_dir', 'run_path', 'out', 'output', 'created', 'date', 'time', 'timestamp'}
 SEED_COMBINED = 20261015
-# sidecar fields (comparison/splits/run.py) that must be present and equal across the runs of a split
+# sidecar fields (ablations/model_parts/split_run.py) that must be present and equal across the runs of a split
 SIDECAR_REQUIRED = ('split_file_sha256', 'graph_manifest_sha256', 'targets_sha256', 'v3_state_sha256')
 MATTERS = AR.MATTERS
 reading = AR.reading
@@ -88,7 +88,7 @@ def read_sidecars(split_id, dirs):
     for d in dirs:
         p = Path(d) / SIDECAR
         if not p.is_file():
-            raise Refusal(f'{d}: no {SIDECAR} (a new split needs the sidecar written by comparison.splits.run)')
+            raise Refusal(f'{d}: no {SIDECAR} (a new split needs the sidecar written by ablations.model_parts.split_run)')
         doc = json.loads(p.read_text())
         if not isinstance(doc, dict) or not doc:
             raise Refusal(f'{p}: not a non-empty JSON object')

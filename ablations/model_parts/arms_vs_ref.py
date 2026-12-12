@@ -1,6 +1,6 @@
 """Generic analysis of arms vs a reference, fair_v10t runs (shared by the section-2, ablation and split-replication analyses).
 
-    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m comparison.ablation.arms_vs_ref \
+    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m ablations.model_parts.arms_vs_ref \
         --ref final=<.../clinical_runs_fair_v10t_20261011/top20> --arm x=<dir> [--arm y=<dir>] \
         [--method gsat] --out <new dir>
 

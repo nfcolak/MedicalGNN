@@ -1,6 +1,6 @@
 """Explanation results of the top-20 final runs next to the CEI-GNN training-recipe variants (test fold), read-only.
 
-    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m comparison.explain.recipe_tables \
+    env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m ablations.training_recipe.recipe_tables \
         --final-summary <summary dir of the 12 final runs> --final-records <explanation dir of the 12 final runs> \
         --variant R1_ls0=<summary dir> [--variant R2_ls0_wd=<summary dir> ...] --ls0-records <explanation dir of R1_ls0> \
         [--root DIR] --out <new dir>
@@ -9,7 +9,7 @@ Inputs: the summary folders written by comparison.explain.summarize (summary.csv
 written by comparison.explain.run (per-visit JSON records; only the R1_ls0 and final CEI-GNN records are read), and
 each trained run's stored test predictions (test.npz) under DIR/comparison/standardized (default: env
 MEDGNN_DATA_ROOT or the repo root). Run folders: final runs clinical_runs_fair_v10t_20261011/top20, recipe arms
-clinical_runs_nasim_s2_<date>/<arm>/top20 (dates as in comparison/nasim/recipe_control.py).
+clinical_runs_nasim_s2_<date>/<arm>/top20 (dates as in ablations/training_recipe/recipe_control.py).
 
 Writes <out>/comparison_table.md and <out>/comparison_table.json (aggregates only, no identifiers):
   1. one row per model: test macro-F1 (mean ± seed SD), accuracy, balanced accuracy (mean per-class recall), top-3

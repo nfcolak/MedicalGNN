@@ -4,7 +4,7 @@ Analysis from stored predictions only (no training, no model is loaded). Arms: t
 controls R1-R3, the ProtGNN projection-selected arm P1 and the six-cell GSAT
 grid G (one seed each); the final CEI-GNN mp2 is carried as an anchor row. Baselines: ProtGNN final and
 projection-selected, GraphCare, GSAT. Every pair is the paired two-level bootstrap of
-`comparison.ablation.arms_vs_ref` (matched seeds, then patients, one shared patient resample per replicate;
+`ablations.model_parts.arms_vs_ref` (matched seeds, then patients, one shared patient resample per replicate;
 `load_run`, `bootstrap_f1`, `two_level` are reused, not copied) on difference = arm - baseline. An arm is never
 compared with its own runs (P1 vs ProtGNN projection-selected).
 
@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from comparison.ablation import arms_vs_ref as A  # noqa: E402
+from ablations.model_parts import arms_vs_ref as A  # noqa: E402
 
 FOLDS = ('test', 'validation')
 FOLD_TAG = {'test': 'test', 'validation': 'validation (decision fold)'}

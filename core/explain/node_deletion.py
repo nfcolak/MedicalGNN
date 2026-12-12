@@ -33,7 +33,7 @@ Rules, in this order:
    measurement is dropped (the graph builder creates an analyte only for a measured lab); a knowledge
    node with no edge left to a kept non-knowledge node is dropped (knowledge nodes exist only through
    their anchors: complaints, prior diagnoses, analytes, vitals and the measurements/vitals that fired
-   a threshold state). Then the source-masking orphan rule of `comparison/s7_why/masking.py`
+   a threshold state). Then the source-masking orphan rule of `ablations/input_sources/masking.py`
    (`apply_mask`): every non-global node other than the index visit left without any edge is dropped.
    The patient (global) node and the index visit node are never dropped.
 5. Membership as if the removed evidence had never been recorded: the pairs of dropped nodes go, and

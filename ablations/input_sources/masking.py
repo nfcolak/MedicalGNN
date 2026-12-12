@@ -8,7 +8,7 @@ preprocessing.json is loaded), nothing is trained and no file of the inputs is w
 baselines) use VALIDATION; every reported result is on the scored fold (test for the reported tables;
 `--fold validation` reproduces the earlier validation tables).
 
-    python -m comparison.s7_why.masking --runs <runs root> --artifact <graph dir> --targets <targets.csv> \
+    python -m ablations.input_sources.masking --runs <runs root> --artifact <graph dir> --targets <targets.csv> \
         --out <new dir> [--fold test|validation] [--ks 10,20,30] [--seeds 1234,2025,7] \
         [--masks none,history,labs,triage] [--limit N] [--execute] [--threads 2]
 
@@ -571,7 +571,7 @@ def ints(text):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='python -m comparison.s7_why.masking',
+    ap = argparse.ArgumentParser(prog='python -m ablations.input_sources.masking',
                                  description=__doc__.split('\n\n')[0],
                                  epilog='Plan mode (default) prints the plan and loads no checkpoint.')
     ap.add_argument('--runs', required=True, help='runs root (top<K>/<method>_seed<S>/)')

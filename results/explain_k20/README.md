@@ -16,7 +16,7 @@ diagnostic, not a model selection: the reported CEI-GNN stays the final run.
 | Headline | `deletion_mean_change_vs_random`: how much more the predicted-class probability drops when the top-ranked evidence is deleted than when random evidence of the same size is deleted (10 curve points, 50 random draws); higher is better |
 | Code | explanation code at commit 6782d4b (source hash 411ae930d115 in every summary) |
 
-CEI-GNN recipe variants (training: `comparison/nasim/recipe_control.py`; LS = label smoothing 0.1, WD = decoupled weight
+CEI-GNN recipe variants (training: `ablations/training_recipe/recipe_control.py`; LS = label smoothing 0.1, WD = decoupled weight
 decay 0.01, DE = DropEdge 0.2 of the final recipe):
 
 | Arm | Removed | Trained |
@@ -28,7 +28,7 @@ decay 0.01, DE = DropEdge 0.2 of the final recipe):
 | R5_de0 | DE | `--date 20261025 --arms R4_wd,R5_de0` |
 
 Test macro-F1 of every arm against the final runs, with seed-and-patient intervals:
-`results/baseline_fidelity_k20/analysis_R/summary.md`.
+`ablations/training_recipe/results/accuracy_k20/summary.md`.
 
 ## Main results
 
@@ -52,7 +52,7 @@ Test macro-F1 of every arm against the final runs, with seed-and-patient interva
 |---|---|
 | `final_methods/summary.{md,csv,json}` | explanation summary of the 12 final runs (`comparison/explain/summarize.py`) |
 | `cei_recipe_variants/<arm>/summary.{md,csv,json}` | the same summary for each CEI-GNN recipe variant |
-| `comparison_table.{md,json}` | all nine models in one table (performance on all test visits and every explanation score), per-explainer ranks, per-class F1 and explanation scores of the final CEI-GNN vs R1_ls0 (`comparison/explain/recipe_tables.py`) |
+| `comparison_table.{md,json}` | all nine models in one table (performance on all test visits and every explanation score), per-explainer ranks, per-class F1 and explanation scores of the final CEI-GNN vs R1_ls0 (`ablations/training_recipe/recipe_tables.py`) |
 | `graph_types/` | paired graph-type analysis of CEI-GNN vs GSAT and GraphCare (`comparison/explain/graph_types/`, steps 1-6) |
 
 All files are aggregates; no patient identifiers, rows or raw values.
@@ -69,7 +69,7 @@ All files are aggregates; no patient identifiers, rows or raw values.
     --methods cei_mp2 --sample-patients 1000 --jobs 3 --out <new dir> --execute
 
 # comparison table
--m comparison.explain.recipe_tables --final-summary <summary of the final runs> --final-records <explanations of the final runs> \
+-m ablations.training_recipe.recipe_tables --final-summary <summary of the final runs> --final-records <explanations of the final runs> \
     --variant R1_ls0=<summary> ... --variant R5_de0=<summary> --ls0-records <explanations of R1_ls0> --out <new dir>
 
 # graph types: set MEDGNN_EXPLAIN_ROOT to the folder that holds the 6 explanation folders (names as in KEYS of

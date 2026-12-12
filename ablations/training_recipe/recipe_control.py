@@ -11,7 +11,7 @@ The reference arm is the existing final run set (clinical_runs_fair_v10t_2026101
 Each arm REPLACES the mp_label_smoothing option token of the final args (core.train keeps only the last value of a repeated key);
 mp_weight_decay is inserted right after it. Protocol stays fair_v10t (overrides []): validation selection, test scored once.
 
-Usage (repo root, env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 comparison/nasim/recipe_control.py ...):
+Usage (repo root, env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 ablations/training_recipe/recipe_control.py ...):
     --plan         no --execute: one line per job, exit 1 on any error
     --jobs-json    JSON list of jobs (full argv with --execute); skips jobs whose out/result.json exists
     --root DIR     inputs from DIR/comparison/standardized (default env MEDGNN_DATA_ROOT or the repo root)
