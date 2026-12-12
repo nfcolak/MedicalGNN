@@ -5,7 +5,8 @@ on the test fold; nothing here was used to choose, drop or rerun a model. The fo
 holds matched evidence budgets, a ProtGNN prototype check, controls (weight randomisation, perturbation stability, seed
 agreement, similar patients, relation shuffling) and a failure-type analysis. The five CEI-GNN training-recipe variants
 (45 further runs, same protocol and explanation code) are in `cei_recipe_variants/`; they are a diagnostic made after the
-test explanation results were seen, and the reported CEI-GNN stays the final model.
+test explanation results were seen, and the reported CEI-GNN stays the final model. Three further checks of the evidence ledger (a ranking by node kind as reference, the sign of the entries, the
+absence terms) are in `extra_controls/`, made the same way after the results were seen (`comparison/explain/extra_controls.py`).
 
 ## Setup
 

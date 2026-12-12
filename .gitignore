@@ -65,3 +65,6 @@ comparison/standardized/final_compare_*/
 comparison/standardized/k4_fit/
 comparison/standardized/explain_*/
 comparison/standardized/graph_types_*/
+
+# Extra explanation controls: per-visit outputs stay local (aggregates are in results/explain_final/extra_controls/)
+comparison/standardized/extra_controls_*/

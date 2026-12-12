@@ -173,7 +173,7 @@ MedicalGNN/
 ├── data/           data pipeline, raw CSVs -> patient graphs (5 stages)
 ├── comparison/     final runner, comparison, split, inputs and results
 ├── tests/          unit tests for the kept code (run only in a testing phase)
-├── results/        result tables (aggregates only): test_top{10,20,30}.md and one folder per analysis package (baseline_fidelity_k20, s3_ledger, ablation_k20, split_replication_k20, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final)
+├── results/        result tables (aggregates only): test_top{10,20,30}.md, ablations/ (overview of all ablations) and one folder per analysis package (baseline_fidelity_k20, s3_ledger, ablation_k20, split_replication_k20, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final)
 ├── README.md       public front page
 ├── environment.yml / LICENSE / .gitignore
 ```
@@ -286,6 +286,7 @@ comparison/
 | the final result tables | `results/test_top<K>.md` (aggregates; the full comparison files are in `comparison/standardized/final_compare_fv10t_test_20261019/`) |
 | the cohort table, the cohort flow and the graph statistics | `results/cohort/cohort_characteristics.md` |
 | the final explanation results (36 runs, K = 10, 20, 30; recipe variants) | `results/explain_final/` (see its README) |
+| a plain overview of every ablation (model parts, training recipe, input sources, extra explanation checks) | `results/ablations/README.md` |
 | the analysis tables (ablation, splits, statistics, class support, masking, cost) | `results/<package folder>/` (see "Analysis packages and their results") |
 | the test score of one run | `comparison/standardized/clinical_runs_fair_v10t_20261011/top<K>/<method>_seed<s>/result.json` (`test` key) |
 | the exact command / settings of a method | `comparison/final/run.py`, function `args()` (also under "Final commands" above) |
