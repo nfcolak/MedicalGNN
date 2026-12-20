@@ -85,6 +85,7 @@ final runs of the same K.
 | `ablations/training_recipe/results/explanation_scores/` (`comparison.{md,csv}`, `<variant>/`) | the five recipe variants (see above) |
 | `predictive_confidence_test.md` | mean predicted-class probability of the four methods on the test fold, per K |
 | `predictive_per_seed_test.md` | test-fold AUROC and AUPRC per seed, plain and patient-weighted |
+| `fixed_budget/fixed_budget.{md,json}` | deletion at fixed budgets k = 1, 2, 3, 5, 10: the ledger against GSAT's attention and the two same-model comparisons, "higher" only where the stored intervals do not overlap (`comparison/explain/fixed_budget.py`, made after the test results) |
 
 All files are aggregates; no patient identifiers, rows or raw values. Not included: the per-visit records of the 36 runs
 and the decoded patient examples (`comparison/explain/decode_examples.py`), which hold individual-level MIMIC-derived
@@ -101,6 +102,7 @@ data.
 
 # per K: fairness, controls, agreement
 -m comparison.explain.fair_report --explanations <that dir>/top<K> --out <new dir>
+-m comparison.explain.fixed_budget --out <new dir>   # reads results/explain_final/fair_report/k*/fair_report.json
 -m comparison.explain.audit_report --explanations <that dir>/top<K> --out <new dir>
 -m comparison.explain.seed_agreement --explanations <that dir>/top<K> --graphs <graphs.jsonl> --out <new dir>
 -m comparison.explain.similar_patients --explanations <that dir>/top<K> --graphs <graphs.jsonl> --runs <runs root> --out <new dir>

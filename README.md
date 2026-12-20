@@ -137,8 +137,11 @@ Test macro-F1, mean ± SD over 3 seeds (methods in test-ranking order of K = 10;
 | CEI-GNN mp2 | 0.761 ± 0.009 | 0.689 ± 0.001 | 0.578 ± 0.004 |
 | ProtGNN | 0.751 ± 0.006 | 0.665 ± 0.002 | 0.557 ± 0.002 |
 | GSAT | 0.751 ± 0.004 | 0.669 ± 0.004 | 0.557 ± 0.008 |
+| XGBoost (non-graph baseline) | 0.764 ± 0.001 | 0.694 ± 0.008 | 0.564 ± 0.001 |
 
 At K = 30, Hypothyroidism has 0 test rows (F1 0 for every method) and End stage renal disease has 5.
+
+XGBoost is a non-graph baseline added after the final graph runs: every node of the visit graph (including the knowledge tokens) flattened into one feature row, same patient split, cut-off and information, tuned with the same 12-trial budget on the development task, each seed scored once on test (`comparison/xgb_baseline/`, table `results/xgb_baseline/xgboost_compare.md`). CEI-GNN minus each baseline with one Bonferroni family of 12 comparisons (four baselines x three K, two-level bootstrap with 20,000 resamples; family and resample count set after the test results): `results/s6_stats/family12/uncertainty_family12.md`. CEI-GNN and XGBoost are not distinguishable at any K.
 
 ### Analysis packages and their results
 
@@ -149,7 +152,8 @@ Further analyses read the stored predictions of the final runs (no training). Ea
 | `comparison/nasim` | section 2: arms vs a reference for the CEI-GNN recipe variants (the training script and the accuracy table are in `ablations/training_recipe/`), GSAT grid, ProtGNN projection (`analyze.py` arm vs its reference, `cross_method.py` arm vs every baseline, `edge_pilot.py` bidirectional-edge pilot on a 10k training sample) | `results/baseline_fidelity_k20/` |
 | `comparison/s3_ledger` | section 3: evidence-ledger probes of CEI-GNN (block shares, ledger exactness, node-removal gap, pair additivity) | `results/s3_ledger/` |
 | `ablations/` | every ablation with its code and results: model parts (section 4, with the replication on two further patient splits), training recipe, input sources (source masking, section 7), extra explanation checks; see `ablations/README.md` | `ablations/<study>/results/` |
-| `comparison/s6_stats` | section 6: per-seed results, patient-only and two-level seed and patient intervals, macro-F1 variants, per-class tables, the cut-off = ED discharge subset (`cutoff_subset.py`) | `results/s6_stats/` |
+| `comparison/s6_stats` | section 6: per-seed results, patient-only and two-level seed and patient intervals, macro-F1 variants, per-class tables, the cut-off = ED discharge subset (`cutoff_subset.py`); `family12.py`: CEI-GNN minus GraphCare, GSAT, ProtGNN and XGBoost with one 12-comparison Bonferroni family (B = 20,000) and the recipe control against all four | `results/s6_stats/`, `results/s6_stats/family12/` |
+| `comparison/xgb_baseline` | non-graph XGBoost baseline: flat features from the final graphs (`features.py`), development-task tuning and final K x seed runs (`run.py`), test macro-F1 intervals against the stored graph runs (`compare.py`) | `results/xgb_baseline/` |
 | `comparison/s7_why` | section 7: class-support analysis, same classes across K (`support.py`); source masking moved to `ablations/input_sources/` | `results/s7_why/support/` |
 | `comparison/s8_cost` | section 8: parameter counts, inference benchmark, inference memory, training cost | `results/s8_cost/` |
 | `comparison/s9_repro` | section 9: graph scan for the reproduction check | `results/s9_repro/` |
@@ -173,7 +177,7 @@ MedicalGNN/
 ├── comparison/     final runner, comparison, split, inputs and results
 ├── ablations/      every ablation study with its code and aggregate results (model parts, training recipe, input sources, extra explanation checks)
 ├── tests/          unit tests for the kept code (run only in a testing phase)
-├── results/        result tables (aggregates only): test_top{10,20,30}.md and one folder per analysis package (baseline_fidelity_k20, s3_ledger, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final)
+├── results/        result tables (aggregates only): test_top{10,20,30}.md and one folder per analysis package (baseline_fidelity_k20, s3_ledger, s6_stats, s7_why, s8_cost, s9_repro, cohort, explain_k20, explain_final, xgb_baseline)
 ├── README.md       public front page
 ├── environment.yml / LICENSE / .gitignore
 ```

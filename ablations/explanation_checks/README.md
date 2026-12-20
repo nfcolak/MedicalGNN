@@ -26,8 +26,12 @@ seeds fixed (2,000 resamples).
 
 - The ledger beats the node-kind ranking by about 0.10 at every K, so it is more than "delete the triage findings first".
 - The signs of the ledger entries agree with the effect of deletion.
-- The absence terms carry very little weight. Their sizes follow the effect of switching them off, but switching off the
-  largest one does not lower the probability more than switching off a random one, so they are not confirmed.
+- The absence terms carry very little weight. Their sizes follow the effect of switching them off (Spearman 0.76-0.78).
+  The row "largest absence term off minus a random one" mixes signs: the largest entry is negative in most visits, so
+  positive and negative effects cancel. Split by the sign of the largest entry (`absence_by_sign.py`, after the test
+  results), switching it off moves the probability in the direction of its sign in 96-98% (positive entry: the
+  probability falls) and 98-99% (negative entry: it rises) of the visits, with small effects (below 0.007 on average).
+  This supports the direction of the entries, not that absence terms matter for the prediction.
 
 ## Files
 
@@ -36,6 +40,8 @@ seeds fixed (2,000 resamples).
 | `extra_controls.py` | runs the three checks (`--plan`, `--smoke-run`, `--full-run`, `--summarize`) |
 | `results/summary.md` | every metric per method and K: mean, seed SD, patient interval, eligible visits |
 | `results/summary.json` | the same numbers |
+| `absence_by_sign.py` | splits the absence check by the sign of the largest entry, from the per-visit records of the full run |
+| `results/absence_by_sign.{md,json}` | that split per K: share in the expected direction with patient interval, per seed, mean drops |
 
 ## Reproduce (repo root)
 
@@ -47,6 +53,13 @@ EXTRA_CONTROLS_ARTIFACT=<trained graph artifact> env -u PYTHONPATH PYTHONDONTWRI
     --out comparison/standardized/extra_controls_<date> --full-run --jobs 8
 env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 python3 -m ablations.explanation_checks.extra_controls \
     --summarize comparison/standardized/extra_controls_<date> --summary-out comparison/standardized/extra_controls_summary_<date>
+```
+
+Sign split of the absence check (reads the per-visit records written by `--full-run`):
+
+```
+env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 python3 -m ablations.explanation_checks.absence_by_sign \
+    --runs comparison/standardized/extra_controls_<date> --out ablations/explanation_checks/results
 ```
 
 `EXTRA_CONTROLS_ARTIFACT` points at the graph the final runs were trained on (rebuilt with `analysis/trained_artifact.py`);

@@ -122,5 +122,6 @@ same final checkpoints (nothing trained or selected; patients weighted equally; 
 
 - The ledger is more than "delete the triage findings first": it beats that ranking by about 0.10 at every K.
 - The signs of the ledger entries agree with the effect of deletion.
-- The absence terms carry very little weight, and switching off the largest one does not lower the probability more
-  than switching off a random one, so the absence terms are not confirmed by this test.
+- The absence terms carry very little weight. Split by the sign of the largest entry (after the test results), switching
+  it off moves the probability in the direction of its sign in 96-98% (positive) and 98-99% (negative) of the visits;
+  the unsplit comparison with a random term mixes signs that cancel (`explanation_checks/results/absence_by_sign.md`).
